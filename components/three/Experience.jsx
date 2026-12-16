@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
-import { WA_NUMBER, IMAGES, SYSTEM_IMAGES } from '../../lib/config';
+import { WA_NUMBER, IMAGES, PROFILE_SYSTEMS } from '../../lib/config';
 
 // Runs the page behaviour once on the client. All listeners, GSAP tweens and
 // ScrollTriggers created here are torn down on unmount (and StrictMode remount).
@@ -18,13 +18,7 @@ export default function Experience() {
     let R;
     const ctx = gsap.context(() => {
 
-/* ===== CONFIG — replace placeholders ===== */
-const P=[
-{id:'T-62',t:'Multi-track sliding',c:['sliding'],cat:'Sliding system',d:'Sliding panels run along parallel tracks, making this useful where a swinging sash would take up room.',cf:'2, 2.5 and 3-track options, monorail, multi-panel doors and selected mesh configurations.',v:'slide'},
-{id:'P-60',t:'Sliding system',c:['sliding','doors'],cat:'Sliding system',d:'2-track, 2.5-track with mesh, 3-track and four-panel door configurations.',cf:'2-track, 2.5-track with mesh, 3-track and four-panel door configurations.',v:'slide'},
-{id:'T-60',t:'Casement system',c:['casement','doors'],cat:'Casement system',d:'Double-sash windows, inward and outward doors, slide-and-fold and louver configurations.',cf:'Double-sash windows, inward and outward doors, slide-and-fold and louver configurations.',v:'case'},
-{id:'P-55',t:'Sliding and casement',c:['sliding','casement'],cat:'Sliding and casement',d:'Mesh-compatible slider and double-sash casement configurations.',cf:'Mesh-compatible slider and double-sash casement configurations.',v:'case'},
-{id:'P-39',t:'Compact casement',c:['casement','compact'],cat:'Compact casement',d:'Top-hung window and fixed-louver configurations.',cf:'Top-hung window and fixed-louver configurations.',v:'top'}];
+const P=PROFILE_SYSTEMS;
 const FAQ=[['Which profile series should I choose?','It depends on the opening size, layout and required operation. Final selection follows site measurement and catalogue confirmation.'],
 ['Can I get an estimate before a site visit?','Share a few photos, your location and a short description of the project. MIDALCO can help identify what to discuss during a site visit.'],
 ['Are mosquito mesh options available?','The catalogue lists mesh in the 2.5-track P-60, mesh-compatible P-55 and selected T-62 configurations. Availability is confirmed per project.'],
@@ -60,66 +54,166 @@ $('#faq').innerHTML=FAQ.map((f,i)=>`<h3><button class="q" aria-expanded="false" 
 $$('.q').forEach(b=>b.onclick=()=>{const open=b.getAttribute('aria-expanded')=='true';
  $$('.q').forEach(o=>{if(o!==b&&o.getAttribute('aria-expanded')=='true'){o.setAttribute('aria-expanded','false');gsap.to('#'+o.getAttribute('aria-controls'),{height:0,duration:.45,ease:'power3.inOut'})}});
  b.setAttribute('aria-expanded',!open);gsap.to('#'+b.getAttribute('aria-controls'),{height:open?0:'auto',duration:.5,ease:'power3.inOut',onComplete:()=>ScrollTrigger.refresh()})});
-/* product showcase */
-const TABS=[['all','All systems'],['sliding','Sliding'],['casement','Casement'],['doors','Doors'],['compact','Compact']];let cat='all',cur=P[0],busy=false;
-const svg=v=>{const f='<rect x="20" y="20" width="360" height="260" fill="none" stroke="#111" stroke-width="10"/>';let b='';
- if(v=='slide')b='<rect x="30" y="30" width="170" height="240" fill="#1226ff14" stroke="#111" stroke-width="4"/><rect x="200" y="30" width="170" height="240" fill="#1226ff14" stroke="#111" stroke-width="4"/><path d="M250 150h80m-12-12 12 12-12 12" stroke="#1226ff" stroke-width="3" fill="none"/>';
- else if(v=='case')b='<path d="M30 30h170v240H30z M200 30h170v240H200z" fill="#1226ff14" stroke="#111" stroke-width="4"/><path d="M30 30l170 120L30 270M370 30 200 150l170 120" stroke="#1226ff" stroke-width="2" fill="none" stroke-dasharray="6 5"/>';
- else b='<rect x="30" y="30" width="340" height="150" fill="#1226ff14" stroke="#111" stroke-width="4"/><path d="M30 190h340M30 215h340M30 240h340M30 265h340" stroke="#111" stroke-width="3"/><path d="M110 180 200 120l90 60" stroke="#1226ff" stroke-width="2" fill="none" stroke-dasharray="6 5"/>';
- return `<svg viewBox="0 0 400 300" role="img" aria-label="Representative configuration diagram">${f}${b}</svg><small>REPRESENTATIVE DIAGRAM · NOT CATALOGUE IMAGERY</small>`};
-const list=()=>cat=='all'?P:P.filter(p=>p.c.includes(cat));
-function tabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab${t[0]==cat?' on':''}" role="tab" data-c="${t[0]}">${t[1]}</button>`).join('');
- $$('.tab').forEach(b=>b.onclick=()=>{cat=b.dataset.c;tabs();const l=list();pills();if(!l.includes(cur))pick(l[0])})}
-function pills(){$('#pl').innerHTML=list().map(p=>`<button class="${p==cur?'on':''}" data-i="${p.id}">${p.id}</button>`).join('');$$('#pl button').forEach(b=>b.onclick=()=>pick(P.find(p=>p.id==b.dataset.i)))}
-function draw(){const img=SYSTEM_IMAGES[cur.id];$('#vis').innerHTML=img?`<img src="${img}" alt="${cur.id} — ${cur.t}" />`:svg(cur.v);$('#pi').innerHTML=`<span class="mono">${cur.cat}</span><h3>${cur.id} — ${cur.t}</h3><p>${cur.d}</p><a class="btn" href="#contact" data-enq="${cur.id}">Enquire about ${cur.id} ↗</a>`;
- $$('#pi [data-enq]').forEach(a=>a.onclick=()=>{$('[name=prod]').value='Profile systems';$('[name=d]').value='Enquiry about '+a.dataset.enq+'.'})}
-function pick(p){if(p==cur&&!busy){pills();return}cur=p;pills();const els=['#vis','#pi'];
- if(RM){draw();return}busy=true;gsap.to(els,{opacity:0,x:-30,duration:.3,ease:'power2.in',onComplete:()=>{draw();gsap.fromTo(els,{opacity:0,x:30},{opacity:1,x:0,duration:.6,ease:'power3.out',onComplete:()=>busy=false})}})}
-tabs();pills();draw();
 /* form */
 $('#f').onsubmit=e=>{e.preventDefault();const f=e.target;let ok=true;
  [['name',v=>v.trim().length>1,'Please enter your name'],['phone',v=>/^[+\d][\d\s-]{7,}$/.test(v.trim()),'Enter a valid phone number'],['loc',v=>v.trim().length>1,'Please enter the project location']].forEach(([n,t,m])=>{const el=f[n],er=el.parentNode.querySelector('.err');const g=t(el.value);er.textContent=g?'':m;el.setAttribute('aria-invalid',!g);if(!g)ok=false});
  if(!ok)return;const t=`Hello MIDALCO, I’d like to enquire.\nName: ${f.name.value}\nPhone: ${f.phone.value}\nLocation: ${f.loc.value}\nInterest: ${f.prod.value}\nOpenings: ${f.n.value||'Not sure'}\nDetails: ${f.d.value||'—'}`;
- if(!WA_NUMBER)$('#fn').textContent='WhatsApp number not configured yet — opening WhatsApp so you can choose the contact. (Set WA_NUMBER in the page config.)';
+ if(!WA_NUMBER)$('#fn').textContent='WhatsApp number is not configured yet. Opening WhatsApp so you can choose the contact (set NEXT_PUBLIC_WA_NUMBER).';
  open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(t),'_blank','noopener')};
-/* ===== 3D ===== */
-(function(){const cv=$('#gl');try{R=new THREE.WebGLRenderer({canvas:cv,antialias:innerWidth>820,alpha:true})}catch(e){cv.style.display='none';return}
- const mob=innerWidth<820;R.setPixelRatio(Math.min(devicePixelRatio,mob?1.5:2));
- const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.1,60);
- S.add(new THREE.HemisphereLight(0xffffff,0xbfb8a8,.9));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(4,6,6);S.add(dl);const rl=new THREE.DirectionalLight(0xaab4ff,.5);rl.position.set(-6,2,-3);S.add(rl);
- const mF=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.45,metalness:.05}),mD=new THREE.MeshStandardMaterial({color:0x2a2c2f,roughness:.6}),
- mG=new THREE.MeshStandardMaterial({color:0x9fb8d0,roughness:.05,metalness:.8,transparent:true,opacity:.28,side:THREE.DoubleSide});
- const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z||0);return o};
- const frame=(w,h,t,d,m)=>{const g=new THREE.Group();g.add(bx(w,t,d,m,0,h/2-t/2),bx(w,t,d,m,0,-h/2+t/2),bx(t,h-2*t,d,m,-w/2+t/2,0),bx(t,h-2*t,d,m,w/2-t/2,0));return g};
- const W=new THREE.Group();S.add(W);W.scale.setScalar(mob?.62:1);
- const outer=frame(4.2,3.2,.22,.4,mF),track=new THREE.Group();track.add(bx(3.8,.07,.3,mD,0,-1.34),bx(3.8,.05,.06,mD,0,-1.3,.07),bx(3.8,.05,.06,mD,0,-1.3,-.07));
- const sash=()=>{const g=new THREE.Group(),fr=frame(2,2.76,.1,.1,mF),gl=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.56),mG);g.add(fr);g.add(gl);g.userData={gl,fr};return g};
- const sL=sash(),sR=sash(),pL=new THREE.Group(),pR=new THREE.Group();pL.add(sL);pR.add(sR);sL.position.x=.97;sR.position.x=-.97;W.add(outer,track,pL,pR);
- const cvs=document.createElement('canvas');cvs.width=cvs.height=128;const x=cvs.getContext('2d');x.strokeStyle='#333';x.lineWidth=1;for(let i=0;i<128;i+=4){x.moveTo(i,0);x.lineTo(i,128);x.moveTo(0,i);x.lineTo(128,i)}x.stroke();
- const tx=new THREE.CanvasTexture(cvs);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(10,14);
- const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.8,2.56),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:0,alphaMap:tx,side:THREE.DoubleSide}));W.add(mesh);
- const sh=new THREE.Mesh(new THREE.CircleGeometry(2.6,32),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.1}));sh.rotation.x=-Math.PI/2;sh.position.y=-1.9;sh.scale.set(1,.35,1);S.add(sh);
+/* ===== 3D (Hairline isometric line style) ===== */
+(function(){
+ const cv=$('#gl');
+ try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){cv.style.display='none';return}
+ const mob=innerWidth<820;
+ R.setPixelRatio(Math.min(devicePixelRatio,mob?1.5:2));
+ const S=new THREE.Scene();
+ const C=new THREE.OrthographicCamera(-1,1,1,-1,-40,80);
+ C.position.set(10,5.6,10);C.lookAt(0,0,0);
+
+ // Hairline palette matching --bg (#f4f1ea), --ink (#111), --mut (#6b6f73), --blue (#1226ff)
+ const COL={plate:0xf4f1ea,edge:0x111111,mid:0x6b6f73,lo:0xbab6ae,hi:0x1226ff};
+ const matPlate=new THREE.MeshBasicMaterial({color:COL.plate,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+ const matGlassPlate=new THREE.MeshBasicMaterial({color:COL.plate,transparent:true,opacity:0.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2});
+ const mkLineMat=(color,opacity=1)=>new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity});
+ const mEdge=mkLineMat(COL.edge),mMid=mkLineMat(COL.mid),mLo=mkLineMat(COL.lo),mHi=mkLineMat(COL.hi);
+ const mDash=new THREE.LineDashedMaterial({color:COL.mid,dashSize:0.09,gapSize:0.09,transparent:true,opacity:0});
+
+ const geos=[],mats=[matPlate,matGlassPlate,mEdge,mMid,mLo,mHi,mDash];
+ const trackGeo=(g)=>{geos.push(g);return g};
+
+ // Solid Hairline block: opaque ground-colored plate + crisp edge lines
+ const parts=[];
+ function part(w,h,d,x,y,z,lineMat=mMid){
+  const grp=new THREE.Group();
+  const bg=trackGeo(new THREE.BoxGeometry(w,h,d));
+  const eg=trackGeo(new THREE.EdgesGeometry(bg,25));
+  const mesh=new THREE.Mesh(bg,matPlate);
+  const lines=new THREE.LineSegments(eg,lineMat);
+  grp.add(mesh,lines);grp.position.set(x,y,z||0);
+  parts.push({grp,lines,base:lineMat});
+  return grp;
+ }
+ function frame(w,h,t,d,lineMat=mEdge){
+  const g=new THREE.Group(),children=[];
+  const addP=(pw,ph,pd,px,py,pz)=>{const p=part(pw,ph,pd,px,py,pz,lineMat);children.push(p);g.add(p)};
+  addP(w,t,d,0,h/2-t/2,0);addP(w,t,d,0,-h/2+t/2,0);
+  addP(t,h-2*t,d,-w/2+t/2,0,0);addP(t,h-2*t,d,w/2-t/2,0,0);
+  g.userData.setMat=(m)=>children.forEach(c=>{c.children[1].material=m});
+  return g;
+ }
+ function glassPane(w,h){
+  const g=new THREE.Group();
+  const pg=trackGeo(new THREE.PlaneGeometry(w,h));
+  const fill=new THREE.Mesh(pg,matGlassPlate);
+  const border=new THREE.LineSegments(trackGeo(new THREE.EdgesGeometry(pg,25)),mLo);
+  const sheenPos=new Float32Array([-w*0.28,-h*0.26,0.004,w*0.22,h*0.28,0.004,-w*0.14,-h*0.32,0.004,w*0.04,-h*0.1,0.004]);
+  const sg=trackGeo(new THREE.BufferGeometry());sg.setAttribute('position',new THREE.BufferAttribute(sheenPos,3));
+  const sheen=new THREE.LineSegments(sg,mLo);
+  g.add(fill,border,sheen);
+  g.userData.setMat=(m)=>{border.material=m};
+  return g;
+ }
+
+ const W=new THREE.Group();S.add(W);W.scale.setScalar(mob?0.78:1);
+ const outer=frame(4.2,3.16,0.22,0.42,mEdge);
+ const track=new THREE.Group();
+ track.add(part(3.84,0.08,0.34,0,-1.35,0,mMid),part(3.84,0.05,0.06,0,-1.29,0.08,mMid),part(3.84,0.05,0.06,0,-1.29,-0.08,mMid));
+
+ const sash=()=>{
+  const g=new THREE.Group(),fr=frame(1.98,2.74,0.11,0.11,mEdge),gl=glassPane(1.76,2.52);
+  g.add(fr,gl);g.userData={gl,fr};return g;
+ };
+ const sL=sash(),sR=sash(),pL=new THREE.Group(),pR=new THREE.Group();
+ pL.add(sL);pR.add(sR);sL.position.x=0.97;sR.position.x=-0.97;
+
+ // Hairline dotted mosquito mesh screen + slim perimeter frame
+ const meshGrp=new THREE.Group();
+ const meshFr=frame(1.88,2.64,0.07,0.06,mMid);
+ const dotPts=[];
+ for(let r=-5;r<=5;r++)for(let c=-3;c<=3;c++)dotPts.push(c*0.22,r*0.21,0);
+ const dg=trackGeo(new THREE.BufferGeometry());dg.setAttribute('position',new THREE.Float32BufferAttribute(dotPts,3));
+ const mMeshDots=new THREE.PointsMaterial({color:COL.mid,size:mob?2.2:2.6,sizeAttenuation:false,transparent:true,opacity:0});
+ mats.push(mMeshDots);
+ const meshDots=new THREE.Points(dg,mMeshDots);
+ const meshPlate=new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.74,2.5)),matGlassPlate);
+ meshGrp.add(meshFr,meshPlate,meshDots);
+ W.add(outer,track,pL,pR,meshGrp);
+
+ // Dashed explosion guide lines linking separated layers
+ const guideCoords=new Float32Array(8*3*2);
+ const guideGeo=trackGeo(new THREE.BufferGeometry());
+ guideGeo.setAttribute('position',new THREE.BufferAttribute(guideCoords,3));
+ const guides=new THREE.LineSegments(guideGeo,mDash);
+ W.add(guides);
+
+ // Crisp ground footprint line (replaces blurred circle shadow)
+ const footG=trackGeo(new THREE.EdgesGeometry(trackGeo(new THREE.BoxGeometry(4.4,0.001,0.9)),25));
+ const foot=new THREE.LineSegments(footG,mLo);foot.position.y=-1.82;W.add(foot);
+
  const st={p:0,mx:0};const E=gsap.parseEase('power2.inOut'),seg=(p,a,b)=>E(Math.min(1,Math.max(0,(p-a)/(b-a))));
- function upd(){const p=st.p,e=seg(p,.2,.4)-seg(p,.5,.6),sl=seg(p,.55,.7)-seg(p,.7,.74),cs=seg(p,.74,.82)-seg(p,.88,.94);
-  C.position.set(0,.2,THREE.MathUtils.lerp(mob?15:11,mob?10.5:7.6,seg(p,0,.2))+e*1.4);C.lookAt(0,0,0);
-  W.rotation.y=-.5+seg(p,0,.2)*.8-e*.9+seg(p,.9,1)*.1+st.mx*.15;W.rotation.x=-.05+e*.12;
-  outer.position.z=-1.5*e;track.position.set(0,-1.2*e,-.6*e);
-  sL.position.z=.06+.5*e;sR.position.z=-.06+.9*e;sL.userData.gl.position.z=.9*e;sR.userData.gl.position.z=1.5*e;
-  pL.position.x=-1.95;pR.position.x=1.95-sl*1.0;pL.rotation.y=-cs*1.25;pR.rotation.y=cs*1.25;pL.position.z=0;pR.position.z=0;
-  mesh.position.set(.95,0,-.5-1.2*e);mesh.material.opacity=e*.55;
+ function setGuides(e){
+  mDash.opacity=e*0.85;
+  if(e<=0.01)return;
+  const pos=guideGeo.attributes.position.array;
+  const zOut=outer.position.z,zL=sL.position.z,zR=sR.position.z,zGL=sL.userData.gl.position.z,zGR=sR.userData.gl.position.z,zM=meshGrp.position.z;
+  const lines=[
+   [[-1.98,1.46,zOut],[-1.98,1.46,zL]],[[1.98,1.46,zOut],[1.98,1.46,zR]],
+   [[-1.98,-1.46,zOut],[-1.98,-1.46,zL]],[[1.98,-1.46,zOut],[1.98,-1.46,zR]],
+   [[-1.82,1.24,zL],[-1.82,1.24,zGL]],[[1.82,1.24,zR],[1.82,1.24,zGR]],
+   [[0.12,1.28,zOut],[0.12,1.28,zM]],[[1.82,-1.28,zOut],[1.82,-1.28,zM]],
+  ];
+  let idx=0;
+  for(const [a,b] of lines){pos[idx++]=a[0];pos[idx++]=a[1];pos[idx++]=a[2];pos[idx++]=b[0];pos[idx++]=b[1];pos[idx++]=b[2]}
+  guideGeo.attributes.position.needsUpdate=true;
+  guides.computeLineDistances();
+ }
+
+ function upd(){
+  const p=st.p,e=seg(p,.2,.4)-seg(p,.5,.6),sl=seg(p,.55,.7)-seg(p,.7,.74),cs=seg(p,.74,.82)-seg(p,.88,.94);
+  const zoom=THREE.MathUtils.lerp(1,1.08,seg(p,0,.2))-e*0.22;
+  C.zoom=zoom;C.updateProjectionMatrix();
+  W.rotation.y=-0.12+seg(p,0,.2)*0.22-e*0.26+seg(p,.9,1)*0.08+st.mx*0.14;
+  W.rotation.x=-0.02+e*0.05;
+  outer.position.z=-1.45*e;track.position.set(0,-1.05*e,-0.55*e);
+  sL.position.z=0.06+0.48*e;sR.position.z=-0.06+0.88*e;
+  sL.userData.gl.position.z=0.88*e;sR.userData.gl.position.z=1.45*e;
+  pL.position.x=-1.95;pR.position.x=1.95-sl*1.02;pL.rotation.y=-cs*1.15;pR.rotation.y=cs*1.15;pL.position.z=0;pR.position.z=0;
+  meshGrp.position.set(0.95,0,-0.45-1.05*e);
+  meshGrp.visible=e>0.01;mMeshDots.opacity=e*0.9;
+  mMeshDots.color.setHex(p>=.22&&p<.52?COL.hi:COL.mid);
+
+  // Hairline Rule 04: one active cobalt highlight follows the current act
+  const actBreak=p>=.22&&p<.52,actSlide=p>=.52&&p<.74,actCase=p>=.74&&p<.9;
+  outer.userData.setMat(actBreak?mMid:mEdge);
+  sL.userData.fr.userData.setMat(actCase?mHi:mEdge);
+  sR.userData.fr.userData.setMat(actCase||actSlide||p<.22?mHi:mEdge);
+  sL.userData.gl.userData.setMat(actBreak?mMid:mLo);
+  sR.userData.gl.userData.setMat(actBreak?mMid:mLo);
+  meshFr.userData.setMat(actBreak?mHi:mMid);
+
+  setGuides(e);
   document.querySelectorAll('.cap,.call').forEach(c=>{const[a,b]=c.dataset.r.split(',');c.classList.toggle('on',p>=+a&&p<+b)});
-  R.render(S,C)}
- function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();upd()}
+  R.render(S,C);
+ }
+ function size(){
+  const w=innerWidth,h=innerHeight,asp=w/h,isMob=w<820,fh=isMob?9.8:5.6;
+  W.scale.setScalar(isMob?0.58:1);
+  C.left=-fh*asp/2;C.right=fh*asp/2;C.top=fh/2;C.bottom=-fh/2;
+  C.setViewOffset(w,h,isMob?0:-w*0.18,isMob?h*0.24:0,w,h);
+  C.updateProjectionMatrix();
+  R.setSize(w,h,false);upd();
+ }
  addEventListener('resize',size);size();
  if(RM){st.p=.3;upd();return}
- /* hero sits left on desktop; shift object right */
- const shift=()=>{C.setViewOffset(innerWidth,innerHeight,mob?0:-innerWidth*.16,mob?-innerHeight*.12:0,innerWidth,innerHeight)};shift();addEventListener('resize',shift);
  ScrollTrigger.create({trigger:'#story',start:'top top',end:'bottom bottom',scrub:.8,onUpdate:s=>{st.p=s.progress;upd()}});
  gsap.to(st,{p:0,duration:0});
  addEventListener('pointermove',e=>{st.mx=e.clientX/innerWidth-.5;upd()},{passive:true});
- /* canvas only visible around hero/story */
  ScrollTrigger.create({trigger:'#story',start:'bottom top',onEnter:()=>cv.style.visibility='hidden',onLeaveBack:()=>cv.style.visibility='visible'});
- gsap.from(W.position,{y:-.6,duration:2,ease:'power3.out',onUpdate:upd});
+ gsap.from(W.position,{y:-.45,duration:1.8,ease:'power3.out',onUpdate:upd});
+
+ const disposeThree=()=>{geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose())};
+ const prevDispose=R.dispose.bind(R);
+ R.dispose=()=>{disposeThree();prevDispose()};
 })();
 
     });
