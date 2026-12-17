@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
-import { WA_NUMBER, IMAGES, PROFILE_SYSTEMS } from '../../lib/config';
+import { WA_NUMBER, IMAGES } from '../../lib/config';
 
 // Runs the page behaviour once on the client. All listeners, GSAP tweens and
 // ScrollTriggers created here are torn down on unmount (and StrictMode remount).
@@ -18,13 +18,6 @@ export default function Experience() {
     let R;
     const ctx = gsap.context(() => {
 
-const P=PROFILE_SYSTEMS;
-const FAQ=[['Which profile series should I choose?','It depends on the opening size, layout and required operation. Final selection follows site measurement and catalogue confirmation.'],
-['Can I get an estimate before a site visit?','Share a few photos, your location and a short description of the project. MIDALCO can help identify what to discuss during a site visit.'],
-['Are mosquito mesh options available?','The catalogue lists mesh in the 2.5-track P-60, mesh-compatible P-55 and selected T-62 configurations. Availability is confirmed per project.'],
-['Can you install windows across Kerala?','Service is based in Wayanad and confirmed service areas. Share your project location to check.'],
-['Can you repair an existing uPVC window?','Send details through the enquiry form and MIDALCO will confirm what can be done.'],
-['What affects the quotation?','The selected profile series, opening sizes and number of openings, layout and required operation.']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 gsap.registerPlugin(ScrollTrigger);
@@ -43,14 +36,12 @@ if(!RM){$$('.rv').forEach(e=>{gsap.fromTo(e,{clipPath:'inset(0 0 100% 0)'},{clip
  gsap.fromTo('#finbg',{yPercent:-8},{yPercent:8,ease:'none',scrollTrigger:{trigger:'.fin',scrub:true}});
  $$('.four>div').forEach((d,i)=>gsap.from(d,{y:40,opacity:0,duration:.9,delay:i*.08,ease:'power3.out',scrollTrigger:{trigger:d,start:'top 90%'}}));
  $$('.row').forEach(r=>gsap.from(r,{opacity:0,y:20,duration:.7,scrollTrigger:{trigger:r,start:'top 92%'}}))}
-/* rows */
-$('#rows').innerHTML=P.slice().sort((a,b)=>['T-62','T-60','P-60','P-55','P-39'].indexOf(a.id)-['T-62','T-60','P-60','P-55','P-39'].indexOf(b.id)).map(p=>`<div class="row"><b>${p.id}</b><div><div class="mono">${p.cat}</div></div><div class="c">${p.cf}</div><a href="#contact" data-enq="${p.id}">Enquire ↗</a></div>`).join('');
+/* enquiry pre-fill from server-rendered profile rows */
 $$('[data-enq]').forEach(a=>a.onclick=()=>{$('[name=prod]').value='Profile systems';$('[name=d]').value='Enquiry about '+a.dataset.enq+'. '+$('[name=d]').value.replace(/^Enquiry about [^.]*\. /,'')});
 /* timeline */
 gsap.to('#pg',{scaleY:1,ease:'none',scrollTrigger:{trigger:'#tl',start:'top 70%',end:'bottom 60%',scrub:true}});
 $$('.st').forEach(s=>ScrollTrigger.create({trigger:s,start:'top 65%',onEnter:()=>s.classList.add('on'),onLeaveBack:()=>s.classList.remove('on')}));
-/* FAQ */
-$('#faq').innerHTML=FAQ.map((f,i)=>`<h3><button class="q" aria-expanded="false" aria-controls="a${i}">${f[0]}<i>+</i></button></h3><div class="a" id="a${i}" role="region"><p>${f[1]}</p></div>`).join('');
+/* FAQ accordion on server-rendered items */
 $$('.q').forEach(b=>b.onclick=()=>{const open=b.getAttribute('aria-expanded')=='true';
  $$('.q').forEach(o=>{if(o!==b&&o.getAttribute('aria-expanded')=='true'){o.setAttribute('aria-expanded','false');gsap.to('#'+o.getAttribute('aria-controls'),{height:0,duration:.45,ease:'power3.inOut'})}});
  b.setAttribute('aria-expanded',!open);gsap.to('#'+b.getAttribute('aria-controls'),{height:open?0:'auto',duration:.5,ease:'power3.inOut',onComplete:()=>ScrollTrigger.refresh()})});
